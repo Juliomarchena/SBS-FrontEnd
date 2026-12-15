@@ -1258,12 +1258,13 @@ async function generarResumen(idx){
   const n=globalData?globalData.noticias[idxNum]:null;
   if(!n){el.textContent='Noticia no disponible.';return;}
   try{
-    const resp=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01'},
-      body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:200,
-        messages:[{role:'user',content:`Eres analista SBS Perú. Resume en 3 bullets ejecutivos esta noticia:\nTÍTULO: ${n.titulo}\nCONTEXTO: ${n.contexto}\nRAZÓN: ${n.razon_claude}\n\n3 bullets cortos en español.`}]})
+    // El resumen se pide al backend, que guarda la clave de Claude (antes se llamaba
+    // a api.anthropic.com desde el navegador, sin clave, y siempre fallaba).
+    const resp=await fetch(`${API}/resumir-noticia`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({titulo:n.titulo,contexto:n.contexto||'',razon_claude:n.razon_claude||''})
     });
-    if(resp.ok){const r=await resp.json();el.textContent=r.content[0].text;}
+    if(resp.ok){const r=await resp.json();el.textContent=r.resumen;}
     else{el.textContent=n.razon_claude||'No disponible.';}
   }catch{el.textContent=n.razon_claude||'No disponible.';}
 }
